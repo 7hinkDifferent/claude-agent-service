@@ -245,3 +245,18 @@ Started: 2026年 3月 2日 星期一 15时21分07秒 CST
   - Model selector integrated in sidebar for easy switching between Claude models
 ---
 
+## 2026-03-03 - US-015
+- Updated App.tsx to persist user session in localStorage
+- Added useEffect to load user from localStorage on app mount
+- Implemented handleLogin to save user data to localStorage
+- Implemented handleLogout to clear user data from localStorage
+- Added loading state during initial localStorage check
+- Error handling for corrupted localStorage data
+- Files changed: frontend/src/App.tsx
+- **Learnings for future iterations:**
+  - Use localStorage for session persistence across page refreshes
+  - Always wrap JSON.parse in try-catch when reading from localStorage
+  - Clean up invalid localStorage entries on parse errors
+  - Show loading state while checking for stored session
+---
+

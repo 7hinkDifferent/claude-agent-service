@@ -195,3 +195,19 @@ Started: 2026年 3月 2日 星期一 15时21分07秒 CST
   - PROJECT.md content can be customized by users, so read dynamically
   - Test fixtures should use Generator type hint for proper mypy compliance
 ---
+
+## 2026-03-03 - US-012
+- Created GET /api/models/list endpoint in app/routes_models.py
+- Returns ModelInfo with id, name, and description for three models
+- Models: claude-opus-4-6, claude-sonnet-4-6, claude-haiku-4-5
+- Endpoint is public (no authentication required)
+- Model parameter already supported in POST /api/chat/send (from US-008)
+- Model passed to ClaudeSDKClient and stored in session metadata
+- Created comprehensive test suite in tests/test_models.py
+- Files changed: app/routes_models.py, app/main.py, tests/test_models.py
+- **Learnings for future iterations:**
+  - Model list endpoint should be public for frontend to display options before login
+  - Model switching already implemented in chat endpoint via optional model parameter
+  - Three Claude models available: Opus (most capable), Sonnet (balanced), Haiku (fastest)
+  - Model choice stored in session metadata for tracking usage patterns
+---

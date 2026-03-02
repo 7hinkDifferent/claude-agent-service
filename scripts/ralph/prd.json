@@ -184,8 +184,8 @@
         "Typecheck passes"
       ],
       "priority": 15,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Implemented GET /api/models/list endpoint. Model parameter already supported in chat/send from US-008"
     },
     {
       "id": "US-013",

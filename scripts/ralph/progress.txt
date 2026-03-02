@@ -260,3 +260,36 @@ Started: 2026年 3月 2日 星期一 15时21分07秒 CST
   - Show loading state while checking for stored session
 ---
 
+## 2026-03-03 - US-016
+- Added project session creation support with dialog for project name input
+- Updated createNewSession to accept type ('main' | 'project') and optional project name
+- Added "New Main Session" and "New Project Session" buttons in sidebar
+- Implemented project name input dialog with create/cancel actions
+- Added current session info display showing type and working directory
+- Enhanced session list with color-coded borders (green for main, blue for project)
+- Added session type label below session hash in list
+- Files changed: frontend/src/components/Chat.tsx
+- **Learnings for future iterations:**
+  - Use color-coded borders to distinguish session types visually
+  - Modal/dialog pattern: show/hide with state, clear input on cancel
+  - Display working directory helps users understand session context
+  - Session type indicators improve UX for multi-session management
+---
+
+## 2026-03-03 - US-017
+- Chat interface with streaming already implemented in US-014
+- Message input box with send button and Enter key support
+- Conversation history displays user and assistant messages
+- SSE streaming via EventSource API for real-time responses
+- ReactMarkdown renders agent responses with markdown formatting
+- Prism.js provides code syntax highlighting
+- Loading state disables input during message processing
+- Auto-scroll to latest message on new content
+- Files changed: (already implemented in US-014)
+- **Learnings for future iterations:**
+  - EventSource API handles SSE streaming elegantly
+  - ReactMarkdown + Prism.js combo provides rich message rendering
+  - Loading state prevents duplicate message sends
+  - Auto-scroll with useRef improves chat UX
+---
+

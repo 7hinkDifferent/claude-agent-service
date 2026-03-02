@@ -35,3 +35,20 @@ Started: 2026年 3月 2日 星期一 15时21分07秒 CST
   - User directories follow pattern: users/{username}/ with standard subdirectories
   - AGENTS.md tracks active agent sessions, SESSIONS.md tracks session history
 ---
+
+## 2026-03-02 15:28 - US-003
+- Created Pydantic models for user registration and login in app/models.py
+- Implemented user management utilities in app/users.py (register_user, get_user_data, generate tokens)
+- Created FastAPI routes in app/routes_users.py with POST /api/users/register and POST /api/users/login
+- Initialized FastAPI app in app/main.py with health check endpoints
+- Session tokens stored in-memory dict (active_sessions)
+- Returns 409 for duplicate usernames, 404 for non-existent users
+- Comprehensive test suite in tests/test_users.py
+- Files changed: app/models.py, app/users.py, app/routes_users.py, app/main.py, tests/test_users.py
+- **Learnings for future iterations:**
+  - Use secrets module for secure token generation (token_hex, token_urlsafe)
+  - FastAPI routers use APIRouter with prefix and tags for organization
+  - Store sessions in memory using Dict[str, str] mapping token to username
+  - User data stored as JSON with ISO format timestamps
+  - HTTPException with appropriate status codes for error handling
+---

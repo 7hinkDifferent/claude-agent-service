@@ -17,6 +17,15 @@ export interface Message {
   role: 'user' | 'assistant';
   content: string;
   timestamp: string;
+  blocks?: MessageBlock[];
+}
+
+export interface MessageBlock {
+  type: 'text' | 'tool_use' | 'tool_result' | 'thinking';
+  content?: string;
+  tool?: string;
+  input?: unknown;
+  output?: string;
 }
 
 export interface Model {

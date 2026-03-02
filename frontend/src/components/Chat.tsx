@@ -3,11 +3,71 @@ import ReactMarkdown from 'react-markdown';
 import Prism from 'prismjs';
 import 'prismjs/themes/prism.css';
 import { sessionService, modelService, chatService } from '../services/api';
-import type { User, Session, Message, Model } from '../types';
+import type { User, Session, Message, Model, MessageBlock } from '../types';
 
 interface ChatProps {
   user: User;
   onLogout: () => void;
+}
+
+function MessageBlockDisplay({ block }: { block: MessageBlock }) {
+  const [collapsed, setCollapsed] = useState(true);
+
+  if (block.type === 'text') {
+    return <ReactMarkdown>{block.content || ''}</ReactMarkdown>;
+  }
+
+  if (block.type === 'thinking') {
+    return (
+      <div style={{ padding: '10px', backgroundColor: '#fff3cd', borderLeft: '3px solid #ffc107', marginBottom: '10px' }}>
+        <div
+          onClick={() => setCollapsed(!collapsed)}
+          style={{ cursor: 'pointer', fontWeight: 'bold', fontSize: '12px', marginBottom: '5px' }}
+        >
+          💭 Thinking {collapsed ? '▶' : '▼'}
+        </div>
+        {!collapsed && <div style={{ fontSize: '12px', whiteSpace: 'pre-wrap' }}>{block.content}</div>}
+      </div>
+    );
+  }
+
+  if (block.type === 'tool_use') {
+    return (
+      <div style={{ padding: '10px', backgroundColor: '#e3f2fd', borderLeft: '3px solid #2196F3', marginBottom: '10px' }}>
+        <div
+          onClick={() => setCollapsed(!collapsed)}
+          style={{ cursor: 'pointer', fontWeight: 'bold', fontSize: '12px', marginBottom: '5px' }}
+        >
+          🔧 Tool: {block.tool} {collapsed ? '▶' : '▼'}
+        </div>
+        {!collapsed && (
+          <pre style={{ fontSize: '11px', overflow: 'auto', backgroundColor: '#f5f5f5', padding: '5px' }}>
+            {JSON.stringify(block.input, null, 2)}
+          </pre>
+        )}
+      </div>
+    );
+  }
+
+  if (block.type === 'tool_result') {
+    return (
+      <div style={{ padding: '10px', backgroundColor: '#f3e5f5', borderLeft: '3px solid #9c27b0', marginBottom: '10px' }}>
+        <div
+          onClick={() => setCollapsed(!collapsed)}
+          style={{ cursor: 'pointer', fontWeight: 'bold', fontSize: '12px', marginBottom: '5px' }}
+        >
+          ✅ Result: {block.tool} {collapsed ? '▶' : '▼'}
+        </div>
+        {!collapsed && (
+          <pre style={{ fontSize: '11px', overflow: 'auto', backgroundColor: '#f5f5f5', padding: '5px' }}>
+            <code>{block.output}</code>
+          </pre>
+        )}
+      </div>
+    );
+  }
+
+  return null;
 }
 
 export default function Chat({ user, onLogout }: ChatProps) {
@@ -93,27 +153,49 @@ export default function Chat({ user, onLogout }: ChatProps) {
       );
 
       let assistantContent = '';
+      const blocks: MessageBlock[] = [];
 
       eventSource.onmessage = (event) => {
         const data = JSON.parse(event.data);
 
         if (data.type === 'text') {
           assistantContent += data.content;
-          setMessages((prev) => {
-            const newMessages = [...prev];
-            const lastMessage = newMessages[newMessages.length - 1];
-            if (lastMessage && lastMessage.role === 'assistant') {
-              lastMessage.content = assistantContent;
-            } else {
-              newMessages.push({
-                role: 'assistant',
-                content: assistantContent,
-                timestamp: new Date().toISOString(),
-              });
-            }
-            return newMessages;
+          blocks.push({ type: 'text', content: data.content });
+        } else if (data.type === 'tool_use') {
+          blocks.push({
+            type: 'tool_use',
+            tool: data.tool,
+            input: data.input,
+          });
+        } else if (data.type === 'tool_result') {
+          blocks.push({
+            type: 'tool_result',
+            tool: data.tool,
+            output: data.output,
+          });
+        } else if (data.type === 'thinking') {
+          blocks.push({
+            type: 'thinking',
+            content: data.content,
           });
         }
+
+        setMessages((prev) => {
+          const newMessages = [...prev];
+          const lastMessage = newMessages[newMessages.length - 1];
+          if (lastMessage && lastMessage.role === 'assistant') {
+            lastMessage.content = assistantContent;
+            lastMessage.blocks = [...blocks];
+          } else {
+            newMessages.push({
+              role: 'assistant',
+              content: assistantContent,
+              timestamp: new Date().toISOString(),
+              blocks: [...blocks],
+            });
+          }
+          return newMessages;
+        });
       };
 
       eventSource.addEventListener('done', () => {
@@ -257,7 +339,13 @@ export default function Chat({ user, onLogout }: ChatProps) {
                 >
                   <strong>{msg.role === 'user' ? 'You' : 'Assistant'}:</strong>
                   <div style={{ marginTop: '5px' }}>
-                    <ReactMarkdown>{msg.content}</ReactMarkdown>
+                    {msg.blocks && msg.blocks.length > 0 ? (
+                      msg.blocks.map((block, blockIdx) => (
+                        <MessageBlockDisplay key={blockIdx} block={block} />
+                      ))
+                    ) : (
+                      <ReactMarkdown>{msg.content}</ReactMarkdown>
+                    )}
                   </div>
                 </div>
               ))}

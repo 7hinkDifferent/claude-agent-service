@@ -306,3 +306,21 @@ Started: 2026年 3月 2日 星期一 15时21分07秒 CST
   - Passing model to both session creation and message sending provides flexibility
 ---
 
+## 2026-03-03 - US-018
+- Extended Message type to include blocks array for structured content
+- Created MessageBlock interface supporting text, tool_use, tool_result, and thinking types
+- Implemented MessageBlockDisplay component with collapsible sections
+- Added color-coded styling: yellow for thinking, blue for tool_use, purple for tool_result
+- Updated sendMessage to capture all event types and build blocks array
+- Enhanced message rendering to display blocks when available
+- Added JSON formatting for tool inputs and code formatting for tool outputs
+- Collapsible UI with expand/collapse indicators (▶/▼)
+- Files changed: frontend/src/types/index.ts, frontend/src/components/Chat.tsx
+- **Learnings for future iterations:**
+  - Structured message blocks provide better UX than plain text
+  - Collapsible sections keep UI clean while showing execution details
+  - Color-coding helps distinguish different event types quickly
+  - JSON.stringify with indentation improves readability of tool inputs
+  - Pre/code tags preserve formatting for tool outputs
+---
+

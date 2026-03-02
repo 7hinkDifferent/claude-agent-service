@@ -126,3 +126,24 @@ Started: 2026年 3月 2日 星期一 15时21分07秒 CST
   - Return 404 (not 400) when a resource doesn't exist
   - Session creation endpoint already supported project sessions from US-005, just needed validation
 ---
+
+## 2026-03-02 16:45 - US-008
+- Created ClaudeSDKClient wrapper in app/agent_client.py for Anthropic API integration
+- Implemented send_message() method with model selection and token tracking
+- Created POST /api/chat/send endpoint in app/routes_chat.py with SSE streaming
+- SSE stream returns text chunks and final 'done' event with token stats
+- Added session ownership validation (403 if not authorized)
+- Supports optional model override per message
+- Added /api/chat to protected endpoints in middleware
+- Comprehensive test suites in tests/test_agent_client.py and tests/test_chat.py
+- Files changed: app/agent_client.py, app/routes_chat.py, app/main.py, tests/test_agent_client.py, tests/test_chat.py
+- **Learnings for future iterations:**
+  - Use StreamingResponse with media_type="text/event-stream" for SSE
+  - SSE format: "data: {json}\n\n" for each event
+  - Mock Anthropic client in tests using unittest.mock.patch
+  - API key from ANTHROPIC_API_KEY environment variable
+  - Token usage tracked: input_tokens, output_tokens, total_tokens
+  - Stream text in chunks for better UX (50 chars per chunk)
+  - Always send 'done' event at end with metadata
+  - Handle API errors gracefully with 'error' event type
+---

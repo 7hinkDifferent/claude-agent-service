@@ -44,6 +44,15 @@ async def create_session(request: Request, session_request: SessionCreateRequest
             detail="project_name is required for project sessions",
         )
 
+    # Check if project exists for project sessions
+    if session_request.type == "project":
+        project_dir = Path("users") / username / "projects" / session_request.project_name
+        if not project_dir.exists() or not project_dir.is_dir():
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=f"Project '{session_request.project_name}' does not exist",
+            )
+
     # Generate session identifiers
     session_id = generate_session_id()
     session_hash = generate_session_hash(session_id)

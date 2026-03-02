@@ -1,10 +1,17 @@
 """Project API routes."""
 
+import json
 from datetime import UTC, datetime
+from pathlib import Path
 
 from fastapi import APIRouter, HTTPException, Request, status
 
-from app.models import ProjectCreateRequest, ProjectCreateResponse
+from app.models import (
+    ProjectCreateRequest,
+    ProjectCreateResponse,
+    ProjectInfo,
+    ProjectListResponse,
+)
 from app.projects import initialize_project_directory, project_exists
 
 router = APIRouter(prefix="/api/projects", tags=["projects"])
@@ -53,25 +60,71 @@ async def create_project(
         )
 
 
-@router.get("/list")
-async def list_projects(request: Request) -> dict[str, list[str]]:
+@router.get("/list", response_model=ProjectListResponse)
+async def list_projects(request: Request) -> ProjectListResponse:
     """List all projects for the authenticated user.
 
     Args:
         request: FastAPI request with authenticated user in state
 
     Returns:
-        Dictionary with list of project names
+        ProjectListResponse with detailed project information
     """
-    from pathlib import Path
+    from app.routes_sessions import active_agent_sessions
 
     username = request.state.current_user
     projects_dir = Path("users") / username / "projects"
 
     if not projects_dir.exists():
-        return {"projects": []}
+        return ProjectListResponse(projects=[])
+
+    project_list = []
 
     # Get all subdirectories in projects/
-    projects = [p.name for p in projects_dir.iterdir() if p.is_dir()]
+    for project_path in sorted(projects_dir.iterdir()):
+        if not project_path.is_dir():
+            continue
 
-    return {"projects": sorted(projects)}
+        project_name = project_path.name
+
+        # Read project.json for created_at
+        project_json_path = project_path / "project.json"
+        created_at = None
+        if project_json_path.exists():
+            try:
+                with open(project_json_path) as f:
+                    project_data = json.load(f)
+                    created_at = project_data.get("created_at")
+            except (json.JSONDecodeError, OSError):
+                pass
+
+        # If no project.json, use directory creation time
+        if not created_at:
+            created_at = datetime.fromtimestamp(project_path.stat().st_ctime, tz=UTC).isoformat()
+
+        # Count sessions for this project
+        session_count = sum(
+            1
+            for meta in active_agent_sessions.values()
+            if meta.get("project_name") == project_name and meta["username"] == username
+        )
+
+        # Read PROJECT.md content if exists
+        project_md_path = project_path / "PROJECT.md"
+        project_md_content = None
+        if project_md_path.exists():
+            try:
+                project_md_content = project_md_path.read_text()
+            except OSError:
+                pass
+
+        project_list.append(
+            ProjectInfo(
+                name=project_name,
+                created_at=created_at,
+                session_count=session_count,
+                project_md_content=project_md_content,
+            )
+        )
+
+    return ProjectListResponse(projects=project_list)

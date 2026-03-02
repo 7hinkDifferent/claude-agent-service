@@ -68,3 +68,18 @@ class ProjectCreateResponse(BaseModel):
     project_dir: str
     created_at: datetime
 
+
+class ProjectInfo(BaseModel):
+    """Model for project information."""
+
+    name: str
+    created_at: str
+    session_count: int
+    project_md_content: str | None = None
+
+
+class ProjectListResponse(BaseModel):
+    """Response model for project list."""
+
+    projects: list[ProjectInfo]
+

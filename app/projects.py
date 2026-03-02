@@ -1,6 +1,8 @@
 """Project management utilities."""
 
+import json
 import re
+from datetime import UTC, datetime
 from pathlib import Path
 
 
@@ -53,6 +55,7 @@ def initialize_project_directory(
 
     Creates the following structure:
     users/{username}/projects/{project_name}/
+        project.json
         PROJECT.md
         SESSIONS.md
 
@@ -74,6 +77,17 @@ def initialize_project_directory(
 
     project_dir = base_path / username / "projects" / project_name
     project_dir.mkdir(parents=True, exist_ok=True)
+
+    # Create project.json with metadata
+    project_json = project_dir / "project.json"
+    if not project_json.exists():
+        project_data = {
+            "project_name": project_name,
+            "username": username,
+            "created_at": datetime.now(UTC).isoformat(),
+        }
+        with open(project_json, "w") as f:
+            json.dump(project_data, f, indent=2)
 
     # Create PROJECT.md
     project_md = project_dir / "PROJECT.md"

@@ -1,5 +1,9 @@
 """Tests for project session creation."""
 
+import shutil
+from pathlib import Path
+from typing import Any
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -11,11 +15,16 @@ client = TestClient(app)
 
 
 @pytest.fixture
-def setup_user():
+def setup_user() -> Any:
     """Setup a test user."""
     # Clear any existing data
     active_sessions.clear()
     active_agent_sessions.clear()
+
+    # Clean up test user directory if it exists
+    test_user_dir = Path("users/testuser")
+    if test_user_dir.exists():
+        shutil.rmtree(test_user_dir)
 
     # Register and login user
     client.post("/api/users/register", json={"username": "testuser"})
@@ -27,9 +36,11 @@ def setup_user():
     # Cleanup
     active_sessions.clear()
     active_agent_sessions.clear()
+    if test_user_dir.exists():
+        shutil.rmtree(test_user_dir)
 
 
-def test_create_project_session_success(setup_user):
+def test_create_project_session_success(setup_user: Any) -> None:
     """Test successful project session creation."""
     token = setup_user
 
@@ -58,7 +69,7 @@ def test_create_project_session_success(setup_user):
     assert "created_at" in data
 
 
-def test_create_project_session_without_project_name(setup_user):
+def test_create_project_session_without_project_name(setup_user: Any) -> None:
     """Test project session creation without project_name."""
     token = setup_user
 
@@ -72,7 +83,7 @@ def test_create_project_session_without_project_name(setup_user):
     assert "project_name is required" in response.json()["detail"]
 
 
-def test_create_project_session_nonexistent_project(setup_user):
+def test_create_project_session_nonexistent_project(setup_user: Any) -> None:
     """Test project session creation for non-existent project."""
     token = setup_user
 
@@ -86,7 +97,7 @@ def test_create_project_session_nonexistent_project(setup_user):
     assert "does not exist" in response.json()["detail"]
 
 
-def test_create_main_session_still_works(setup_user):
+def test_create_main_session_still_works(setup_user: Any) -> None:
     """Test that main session creation still works."""
     token = setup_user
 
@@ -102,7 +113,7 @@ def test_create_main_session_still_works(setup_user):
     assert data["working_dir"] == "users/testuser/workspace"
 
 
-def test_list_sessions_includes_project_sessions(setup_user):
+def test_list_sessions_includes_project_sessions(setup_user: Any) -> None:
     """Test that list endpoint includes project sessions."""
     token = setup_user
 

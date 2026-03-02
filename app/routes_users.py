@@ -1,7 +1,6 @@
 """User API routes."""
 
 from datetime import datetime
-from typing import Dict
 
 from fastapi import APIRouter, HTTPException, status
 
@@ -16,7 +15,7 @@ from app.users import generate_session_token, get_user_data, register_user, user
 router = APIRouter(prefix="/api/users", tags=["users"])
 
 # In-memory session storage: {session_token: username}
-active_sessions: Dict[str, str] = {}
+active_sessions: dict[str, str] = {}
 
 
 @router.post("/register", response_model=UserRegisterResponse, status_code=status.HTTP_201_CREATED)

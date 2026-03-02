@@ -1,6 +1,5 @@
 """Tests for authentication middleware."""
 
-from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 from fastapi import FastAPI, Request

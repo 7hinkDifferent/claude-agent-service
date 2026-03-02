@@ -6,7 +6,8 @@ from app.middleware import SessionAuthMiddleware
 from app.routes_chat import router as chat_router
 from app.routes_projects import router as projects_router
 from app.routes_sessions import router as sessions_router
-from app.routes_users import active_sessions, router as users_router
+from app.routes_users import active_sessions
+from app.routes_users import router as users_router
 
 app = FastAPI(
     title="Claude Agent Service",

@@ -16,19 +16,19 @@ def validate_project_name(project_name: str) -> None:
     if not project_name:
         raise ValueError("Project name cannot be empty")
 
-    # Only allow alphanumeric, hyphens, and underscores
-    if not re.match(r"^[a-zA-Z0-9_-]+$", project_name):
-        raise ValueError(
-            "Project name can only contain alphanumeric characters, hyphens, and underscores"
-        )
-
-    # Prevent hidden directories
+    # Prevent hidden directories (check before character validation)
     if project_name.startswith("."):
         raise ValueError("Project name cannot start with a dot")
 
     # Reasonable length limit
     if len(project_name) > 100:
         raise ValueError("Project name cannot exceed 100 characters")
+
+    # Only allow alphanumeric, hyphens, and underscores
+    if not re.match(r"^[a-zA-Z0-9_-]+$", project_name):
+        raise ValueError(
+            "Project name can only contain alphanumeric characters, hyphens, and underscores"
+        )
 
 
 def project_exists(username: str, project_name: str, base_path: Path = Path("users")) -> bool:

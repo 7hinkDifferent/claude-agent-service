@@ -2,11 +2,11 @@
 
 import json
 import secrets
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from app.user_dirs import create_user_json, initialize_user_directory
+from app.user_dirs import initialize_user_directory
 
 
 def generate_user_id() -> str:
@@ -59,7 +59,8 @@ def get_user_data(username: str, base_path: Path = Path("users")) -> dict[str, A
         raise FileNotFoundError(f"User {username} does not exist")
 
     with open(user_json_path) as f:
-        return json.load(f)
+        data: dict[str, Any] = json.load(f)
+        return data
 
 
 def register_user(username: str, base_path: Path = Path("users")) -> dict[str, Any]:
@@ -83,7 +84,7 @@ def register_user(username: str, base_path: Path = Path("users")) -> dict[str, A
 
     # Generate user ID and create user.json
     user_id = generate_user_id()
-    created_at = datetime.now(timezone.utc)
+    created_at = datetime.now(UTC)
 
     user_data: dict[str, Any] = {
         "user_id": user_id,

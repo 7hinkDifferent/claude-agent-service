@@ -153,7 +153,7 @@
         "Return 404 if session not found or not owned by user",
         "Typecheck passes"
       ],
-      "priority": 10,
+      "priority": 13,
       "passes": false,
       "notes": ""
     },
@@ -168,7 +168,7 @@
         "Return empty array if no projects",
         "Typecheck passes"
       ],
-      "priority": 11,
+      "priority": 14,
       "passes": false,
       "notes": ""
     },
@@ -183,7 +183,7 @@
         "Store model choice in session metadata",
         "Typecheck passes"
       ],
-      "priority": 12,
+      "priority": 15,
       "passes": false,
       "notes": ""
     },
@@ -198,7 +198,7 @@
         "Include breakdown by model if multiple models used",
         "Typecheck passes"
       ],
-      "priority": 13,
+      "priority": 16,
       "passes": false,
       "notes": ""
     },
@@ -214,7 +214,7 @@
         "Add proxy configuration to backend API",
         "Typecheck passes"
       ],
-      "priority": 14,
+      "priority": 17,
       "passes": false,
       "notes": ""
     },
@@ -231,7 +231,7 @@
         "Typecheck passes",
         "Verify in browser using dev-browser skill"
       ],
-      "priority": 15,
+      "priority": 18,
       "passes": false,
       "notes": ""
     },
@@ -248,7 +248,7 @@
         "Typecheck passes",
         "Verify in browser using dev-browser skill"
       ],
-      "priority": 16,
+      "priority": 19,
       "passes": false,
       "notes": ""
     },
@@ -265,7 +265,7 @@
         "Typecheck passes",
         "Verify in browser using dev-browser skill"
       ],
-      "priority": 17,
+      "priority": 20,
       "passes": false,
       "notes": ""
     },
@@ -282,7 +282,7 @@
         "Typecheck passes",
         "Verify in browser using dev-browser skill"
       ],
-      "priority": 18,
+      "priority": 21,
       "passes": false,
       "notes": ""
     },
@@ -299,7 +299,7 @@
         "Typecheck passes",
         "Verify in browser using dev-browser skill"
       ],
-      "priority": 19,
+      "priority": 22,
       "passes": false,
       "notes": ""
     },
@@ -314,7 +314,7 @@
         "Typecheck passes",
         "Verify in browser using dev-browser skill"
       ],
-      "priority": 20,
+      "priority": 23,
       "passes": false,
       "notes": ""
     }

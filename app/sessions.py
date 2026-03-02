@@ -3,7 +3,7 @@
 import hashlib
 import json
 import secrets
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -52,7 +52,7 @@ def create_session_metadata(
     Returns:
         Session metadata dictionary
     """
-    created_at = datetime.now(timezone.utc)
+    created_at = datetime.now(UTC)
 
     metadata: dict[str, Any] = {
         "session_id": session_id,

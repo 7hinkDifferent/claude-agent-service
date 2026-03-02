@@ -3,8 +3,6 @@
 import json
 from pathlib import Path
 
-import pytest
-
 from app.sessions import (
     create_session_metadata,
     generate_session_hash,

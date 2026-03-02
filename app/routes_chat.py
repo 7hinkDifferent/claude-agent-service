@@ -31,6 +31,9 @@ class ChatHistoryResponse(BaseModel):
     total: int
     limit: int
     offset: int
+    created_at: str
+    message_count: int
+    total_tokens: int
 
 
 async def generate_sse_stream(
@@ -214,10 +217,16 @@ async def get_chat_history(
     # Apply pagination
     paginated_messages = all_messages[offset : offset + limit]
 
+    # Calculate total tokens from session metadata
+    total_tokens = session_metadata.get("total_tokens", 0)
+
     return ChatHistoryResponse(
         session_id=session_id,
         messages=paginated_messages,
         total=total,
         limit=limit,
         offset=offset,
+        created_at=session_metadata["created_at"],
+        message_count=total,
+        total_tokens=total_tokens,
     )

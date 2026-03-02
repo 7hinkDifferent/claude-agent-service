@@ -30,6 +30,7 @@ def test_get_chat_history_success() -> None:
         {"role": "user", "content": "How are you?", "timestamp": "2026-03-02T10:00:02Z"},
         {"role": "assistant", "content": "I'm doing well!", "timestamp": "2026-03-02T10:00:03Z"},
     ]
+    active_agent_sessions[session_id]["total_tokens"] = 150
 
     # Get chat history
     response = client.get(
@@ -47,6 +48,9 @@ def test_get_chat_history_success() -> None:
     assert data["offset"] == 0
     assert data["messages"][0]["content"] == "Hello"
     assert data["messages"][1]["content"] == "Hi there!"
+    assert data["message_count"] == 4
+    assert data["total_tokens"] == 150
+    assert "created_at" in data
 
 
 def test_get_chat_history_with_pagination() -> None:

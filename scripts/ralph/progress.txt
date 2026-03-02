@@ -178,3 +178,20 @@ Started: 2026年 3月 2日 星期一 15时21分07秒 CST
   - Use shutil.rmtree() in pytest fixtures for cleanup of test directories
   - ChatHistoryResponse now provides complete session context: created_at, message_count, total_tokens
 ---
+
+## 2026-03-03 - US-011
+- Created ProjectInfo and ProjectListResponse models in app/models.py
+- Enhanced GET /api/projects/list to return detailed project metadata
+- Added project.json creation in initialize_project_directory with created_at timestamp
+- Endpoint now returns: name, created_at, session_count, project_md_content
+- Session count calculated from active_agent_sessions filtered by project_name
+- Reads PROJECT.md content if exists, returns None if not found
+- Created comprehensive test suite in tests/test_project_list.py
+- Files changed: app/models.py, app/routes_projects.py, app/projects.py, tests/test_project_list.py
+- **Learnings for future iterations:**
+  - Project metadata stored in project.json with created_at timestamp
+  - Use Path.stat().st_ctime as fallback for created_at if project.json missing
+  - Session counting requires filtering active_agent_sessions by project_name and username
+  - PROJECT.md content can be customized by users, so read dynamically
+  - Test fixtures should use Generator type hint for proper mypy compliance
+---

@@ -169,8 +169,8 @@
         "Typecheck passes"
       ],
       "priority": 14,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Enhanced list endpoint with ProjectInfo model including metadata and PROJECT.md content"
     },
     {
       "id": "US-012",

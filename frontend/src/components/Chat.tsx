@@ -1,0 +1,236 @@
+import { useState, useEffect, useRef } from 'react';
+import ReactMarkdown from 'react-markdown';
+import Prism from 'prismjs';
+import 'prismjs/themes/prism.css';
+import { sessionService, modelService, chatService } from '../services/api';
+import type { User, Session, Message, Model } from '../types';
+
+interface ChatProps {
+  user: User;
+  onLogout: () => void;
+}
+
+export default function Chat({ user, onLogout }: ChatProps) {
+  const [sessions, setSessions] = useState<Session[]>([]);
+  const [currentSession, setCurrentSession] = useState<Session | null>(null);
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [input, setInput] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [models, setModels] = useState<Model[]>([]);
+  const [selectedModel, setSelectedModel] = useState('claude-opus-4-6');
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    loadModels();
+    loadSessions();
+  }, []);
+
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [messages]);
+
+  useEffect(() => {
+    Prism.highlightAll();
+  }, [messages]);
+
+  const loadModels = async () => {
+    try {
+      const modelList = await modelService.listModels();
+      setModels(modelList);
+    } catch (err) {
+      console.error('Failed to load models:', err);
+    }
+  };
+
+  const loadSessions = async () => {
+    try {
+      const sessionList = await sessionService.listSessions(user.session_token);
+      setSessions(sessionList);
+    } catch (err) {
+      console.error('Failed to load sessions:', err);
+    }
+  };
+
+  const createNewSession = async () => {
+    try {
+      const session = await sessionService.createSession(
+        user.session_token,
+        'main',
+        undefined,
+        selectedModel
+      );
+      setSessions([...sessions, session]);
+      setCurrentSession(session);
+      setMessages([]);
+    } catch (err) {
+      console.error('Failed to create session:', err);
+    }
+  };
+
+  const sendMessage = async () => {
+    if (!input.trim() || !currentSession || loading) return;
+
+    const userMessage: Message = {
+      role: 'user',
+      content: input,
+      timestamp: new Date().toISOString(),
+    };
+
+    setMessages([...messages, userMessage]);
+    setInput('');
+    setLoading(true);
+
+    try {
+      const eventSource = chatService.sendMessage(
+        user.session_token,
+        currentSession.session_id,
+        input,
+        selectedModel
+      );
+
+      let assistantContent = '';
+
+      eventSource.onmessage = (event) => {
+        const data = JSON.parse(event.data);
+
+        if (data.type === 'text') {
+          assistantContent += data.content;
+          setMessages((prev) => {
+            const newMessages = [...prev];
+            const lastMessage = newMessages[newMessages.length - 1];
+            if (lastMessage && lastMessage.role === 'assistant') {
+              lastMessage.content = assistantContent;
+            } else {
+              newMessages.push({
+                role: 'assistant',
+                content: assistantContent,
+                timestamp: new Date().toISOString(),
+              });
+            }
+            return newMessages;
+          });
+        }
+      };
+
+      eventSource.addEventListener('done', () => {
+        eventSource.close();
+        setLoading(false);
+      });
+
+      eventSource.onerror = () => {
+        eventSource.close();
+        setLoading(false);
+      };
+    } catch (err) {
+      console.error('Failed to send message:', err);
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div style={{ display: 'flex', height: '100vh' }}>
+      <div style={{ width: '250px', borderRight: '1px solid #ccc', padding: '20px' }}>
+        <div style={{ marginBottom: '20px' }}>
+          <strong>{user.username}</strong>
+          <button onClick={onLogout} style={{ marginLeft: '10px', fontSize: '12px' }}>
+            Logout
+          </button>
+        </div>
+
+        <div style={{ marginBottom: '20px' }}>
+          <label style={{ display: 'block', marginBottom: '5px', fontSize: '12px' }}>
+            Model
+          </label>
+          <select
+            value={selectedModel}
+            onChange={(e) => setSelectedModel(e.target.value)}
+            style={{ width: '100%', padding: '5px' }}
+          >
+            {models.map((model) => (
+              <option key={model.id} value={model.id}>
+                {model.name}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <button onClick={createNewSession} style={{ width: '100%', padding: '10px', marginBottom: '20px' }}>
+          New Session
+        </button>
+
+        <div>
+          <strong>Sessions</strong>
+          <div style={{ marginTop: '10px' }}>
+            {sessions.map((session) => (
+              <div
+                key={session.session_id}
+                onClick={() => {
+                  setCurrentSession(session);
+                  setMessages([]);
+                }}
+                style={{
+                  padding: '8px',
+                  cursor: 'pointer',
+                  backgroundColor: currentSession?.session_id === session.session_id ? '#e0e0e0' : 'transparent',
+                  marginBottom: '5px',
+                  fontSize: '12px',
+                }}
+              >
+                {session.session_hash}
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+        <div style={{ flex: 1, overflowY: 'auto', padding: '20px' }}>
+          {!currentSession ? (
+            <div style={{ textAlign: 'center', marginTop: '50px', color: '#666' }}>
+              Create or select a session to start chatting
+            </div>
+          ) : (
+            <>
+              {messages.map((msg, idx) => (
+                <div
+                  key={idx}
+                  style={{
+                    marginBottom: '20px',
+                    padding: '10px',
+                    backgroundColor: msg.role === 'user' ? '#f0f0f0' : '#fff',
+                    borderLeft: msg.role === 'assistant' ? '3px solid #4CAF50' : 'none',
+                  }}
+                >
+                  <strong>{msg.role === 'user' ? 'You' : 'Assistant'}:</strong>
+                  <div style={{ marginTop: '5px' }}>
+                    <ReactMarkdown>{msg.content}</ReactMarkdown>
+                  </div>
+                </div>
+              ))}
+              <div ref={messagesEndRef} />
+            </>
+          )}
+        </div>
+
+        {currentSession && (
+          <div style={{ borderTop: '1px solid #ccc', padding: '20px' }}>
+            <div style={{ display: 'flex', gap: '10px' }}>
+              <input
+                type="text"
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                onKeyPress={(e) => e.key === 'Enter' && sendMessage()}
+                disabled={loading}
+                placeholder="Type your message..."
+                style={{ flex: 1, padding: '10px', fontSize: '14px' }}
+              />
+              <button onClick={sendMessage} disabled={loading || !input.trim()} style={{ padding: '10px 20px' }}>
+                Send
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

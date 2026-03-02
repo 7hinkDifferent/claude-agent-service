@@ -52,3 +52,20 @@ Started: 2026年 3月 2日 星期一 15时21分07秒 CST
   - User data stored as JSON with ISO format timestamps
   - HTTPException with appropriate status codes for error handling
 ---
+
+## 2026-03-02 15:31 - US-004
+- Created SessionAuthMiddleware in app/middleware.py using BaseHTTPMiddleware
+- Middleware validates Bearer tokens from Authorization header
+- Protected endpoints configured via protected_prefixes list (/api/sessions, /api/projects)
+- Returns 401 for missing, invalid format, or expired tokens
+- Adds current_user and session_token to request.state for downstream handlers
+- Integrated middleware into app/main.py with shared active_sessions dict
+- Comprehensive test suite in tests/test_middleware.py
+- Files changed: app/middleware.py, app/main.py, tests/test_middleware.py
+- **Learnings for future iterations:**
+  - Use BaseHTTPMiddleware for request/response interception
+  - Authorization header format: "Bearer <token>" (case-insensitive)
+  - Share active_sessions dict between middleware and routes for consistency
+  - Use request.state to pass authenticated user info to route handlers
+  - Protected prefixes allow flexible endpoint protection without decorators
+---

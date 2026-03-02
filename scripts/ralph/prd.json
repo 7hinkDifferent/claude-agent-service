@@ -61,8 +61,8 @@
         "Typecheck passes"
       ],
       "priority": 4,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Implemented with BaseHTTPMiddleware, validates Bearer tokens"
     },
     {
       "id": "US-005",

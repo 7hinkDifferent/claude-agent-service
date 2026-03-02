@@ -18,6 +18,8 @@ export default function Chat({ user, onLogout }: ChatProps) {
   const [loading, setLoading] = useState(false);
   const [models, setModels] = useState<Model[]>([]);
   const [selectedModel, setSelectedModel] = useState('claude-opus-4-6');
+  const [showProjectDialog, setShowProjectDialog] = useState(false);
+  const [projectName, setProjectName] = useState('');
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -51,17 +53,19 @@ export default function Chat({ user, onLogout }: ChatProps) {
     }
   };
 
-  const createNewSession = async () => {
+  const createNewSession = async (type: 'main' | 'project', projName?: string) => {
     try {
       const session = await sessionService.createSession(
         user.session_token,
-        'main',
-        undefined,
+        type,
+        projName,
         selectedModel
       );
       setSessions([...sessions, session]);
       setCurrentSession(session);
       setMessages([]);
+      setShowProjectDialog(false);
+      setProjectName('');
     } catch (err) {
       console.error('Failed to create session:', err);
     }
@@ -154,9 +158,55 @@ export default function Chat({ user, onLogout }: ChatProps) {
           </select>
         </div>
 
-        <button onClick={createNewSession} style={{ width: '100%', padding: '10px', marginBottom: '20px' }}>
-          New Session
+        <button onClick={() => createNewSession('main')} style={{ width: '100%', padding: '10px', marginBottom: '10px' }}>
+          New Main Session
         </button>
+
+        <button onClick={() => setShowProjectDialog(true)} style={{ width: '100%', padding: '10px', marginBottom: '20px' }}>
+          New Project Session
+        </button>
+
+        {showProjectDialog && (
+          <div style={{ marginBottom: '20px', padding: '10px', border: '1px solid #ccc', backgroundColor: '#f9f9f9' }}>
+            <label style={{ display: 'block', marginBottom: '5px', fontSize: '12px' }}>
+              Project Name
+            </label>
+            <input
+              type="text"
+              value={projectName}
+              onChange={(e) => setProjectName(e.target.value)}
+              placeholder="my-project"
+              style={{ width: '100%', padding: '5px', marginBottom: '10px' }}
+            />
+            <div style={{ display: 'flex', gap: '5px' }}>
+              <button
+                onClick={() => createNewSession('project', projectName)}
+                disabled={!projectName.trim()}
+                style={{ flex: 1, padding: '5px', fontSize: '12px' }}
+              >
+                Create
+              </button>
+              <button
+                onClick={() => {
+                  setShowProjectDialog(false);
+                  setProjectName('');
+                }}
+                style={{ flex: 1, padding: '5px', fontSize: '12px' }}
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        )}
+
+        {currentSession && (
+          <div style={{ marginBottom: '20px', padding: '10px', backgroundColor: '#e8f5e9', fontSize: '11px' }}>
+            <div><strong>Type:</strong> {currentSession.type}</div>
+            <div style={{ marginTop: '5px', wordBreak: 'break-all' }}>
+              <strong>Dir:</strong> {currentSession.working_dir}
+            </div>
+          </div>
+        )}
 
         <div>
           <strong>Sessions</strong>
@@ -174,9 +224,13 @@ export default function Chat({ user, onLogout }: ChatProps) {
                   backgroundColor: currentSession?.session_id === session.session_id ? '#e0e0e0' : 'transparent',
                   marginBottom: '5px',
                   fontSize: '12px',
+                  borderLeft: session.type === 'project' ? '3px solid #2196F3' : '3px solid #4CAF50',
                 }}
               >
-                {session.session_hash}
+                <div>{session.session_hash}</div>
+                <div style={{ fontSize: '10px', color: '#666', marginTop: '2px' }}>
+                  {session.type}
+                </div>
               </div>
             ))}
           </div>

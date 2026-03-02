@@ -165,3 +165,16 @@ Started: 2026年 3月 2日 星期一 15时21分07秒 CST
   - GET /api/chat/history supports pagination with limit (1-500) and offset parameters
   - Session ownership validation is required for both send and history endpoints
 ---
+
+## 2026-03-03 - US-010
+- Enhanced ChatHistoryResponse model to include metadata: created_at, message_count, total_tokens
+- Updated GET /api/chat/history endpoint to return session metadata
+- Fixed test isolation issue in test_project_sessions.py by cleaning up test user directories
+- All tests pass with new metadata fields
+- Files changed: app/routes_chat.py, tests/test_chat_history.py, tests/test_project_sessions.py
+- **Learnings for future iterations:**
+  - Session metadata should include total_tokens for tracking usage across messages
+  - Test fixtures should clean up filesystem state (user directories) to prevent test pollution
+  - Use shutil.rmtree() in pytest fixtures for cleanup of test directories
+  - ChatHistoryResponse now provides complete session context: created_at, message_count, total_tokens
+---

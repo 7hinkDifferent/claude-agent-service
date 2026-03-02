@@ -154,8 +154,8 @@
         "Typecheck passes"
       ],
       "priority": 13,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Implemented GET /api/chat/history with metadata including created_at, message_count, and total_tokens"
     },
     {
       "id": "US-011",

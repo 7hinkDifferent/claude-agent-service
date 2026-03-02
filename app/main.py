@@ -2,12 +2,20 @@
 
 from fastapi import FastAPI
 
-from app.routes_users import router as users_router
+from app.middleware import SessionAuthMiddleware
+from app.routes_users import active_sessions, router as users_router
 
 app = FastAPI(
     title="Claude Agent Service",
     description="Multi-tenant Claude Agent service with FastAPI",
     version="0.1.0",
+)
+
+# Add session authentication middleware
+app.add_middleware(
+    SessionAuthMiddleware,
+    active_sessions=active_sessions,
+    protected_prefixes=["/api/sessions", "/api/projects"],
 )
 
 # Include routers

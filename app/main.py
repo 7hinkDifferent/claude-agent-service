@@ -7,6 +7,7 @@ from app.routes_chat import router as chat_router
 from app.routes_models import router as models_router
 from app.routes_projects import router as projects_router
 from app.routes_sessions import router as sessions_router
+from app.routes_stats import router as stats_router
 from app.routes_users import active_sessions
 from app.routes_users import router as users_router
 
@@ -20,7 +21,7 @@ app = FastAPI(
 app.add_middleware(
     SessionAuthMiddleware,
     active_sessions=active_sessions,
-    protected_prefixes=["/api/sessions", "/api/projects", "/api/chat"],
+    protected_prefixes=["/api/sessions", "/api/projects", "/api/chat", "/api/stats"],
 )
 
 # Include routers
@@ -29,6 +30,7 @@ app.include_router(sessions_router)
 app.include_router(projects_router)
 app.include_router(chat_router)
 app.include_router(models_router)
+app.include_router(stats_router)
 
 
 @app.get("/")

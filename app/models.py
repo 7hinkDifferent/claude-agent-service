@@ -83,3 +83,27 @@ class ProjectListResponse(BaseModel):
 
     projects: list[ProjectInfo]
 
+
+class ModelInfo(BaseModel):
+    """Model information."""
+
+    id: str
+    name: str
+    description: str
+
+
+class ModelListResponse(BaseModel):
+    """Response model for model list."""
+
+    models: list[ModelInfo]
+
+
+class TokenStatsResponse(BaseModel):
+    """Response model for token usage statistics."""
+
+    input_tokens: int
+    output_tokens: int
+    total_tokens: int
+    session_count: int
+    model_breakdown: dict[str, dict[str, int]] | None = None
+

@@ -2,8 +2,8 @@ import { useState, useEffect, useRef } from 'react';
 import ReactMarkdown from 'react-markdown';
 import Prism from 'prismjs';
 import 'prismjs/themes/prism.css';
-import { sessionService, modelService, chatService } from '../services/api';
-import type { User, Session, Message, Model, MessageBlock } from '../types';
+import { sessionService, modelService, chatService, statsService } from '../services/api';
+import type { User, Session, Message, Model, MessageBlock, TokenUsage, TokenStats } from '../types';
 
 interface ChatProps {
   user: User;
@@ -80,12 +80,21 @@ export default function Chat({ user, onLogout }: ChatProps) {
   const [selectedModel, setSelectedModel] = useState('claude-opus-4-6');
   const [showProjectDialog, setShowProjectDialog] = useState(false);
   const [projectName, setProjectName] = useState('');
+  const [sessionStats, setSessionStats] = useState<TokenStats | null>(null);
+  const [showStatsPage, setShowStatsPage] = useState(false);
+  const [userStats, setUserStats] = useState<TokenStats | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     loadModels();
     loadSessions();
   }, []);
+
+  useEffect(() => {
+    if (currentSession) {
+      loadSessionStats(currentSession.session_id);
+    }
+  }, [currentSession]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -126,8 +135,27 @@ export default function Chat({ user, onLogout }: ChatProps) {
       setMessages([]);
       setShowProjectDialog(false);
       setProjectName('');
+      setSessionStats(null);
     } catch (err) {
       console.error('Failed to create session:', err);
+    }
+  };
+
+  const loadSessionStats = async (sessionId: string) => {
+    try {
+      const stats = await statsService.getTokenStats(user.session_token, sessionId);
+      setSessionStats(stats);
+    } catch (err) {
+      console.error('Failed to load session stats:', err);
+    }
+  };
+
+  const loadUserStats = async () => {
+    try {
+      const stats = await statsService.getTokenStats(user.session_token);
+      setUserStats(stats);
+    } catch (err) {
+      console.error('Failed to load user stats:', err);
     }
   };
 
@@ -154,6 +182,7 @@ export default function Chat({ user, onLogout }: ChatProps) {
 
       let assistantContent = '';
       const blocks: MessageBlock[] = [];
+      let usage: TokenUsage | undefined;
 
       eventSource.onmessage = (event) => {
         const data = JSON.parse(event.data);
@@ -178,6 +207,12 @@ export default function Chat({ user, onLogout }: ChatProps) {
             type: 'thinking',
             content: data.content,
           });
+        } else if (data.type === 'usage') {
+          usage = {
+            input_tokens: data.input_tokens,
+            output_tokens: data.output_tokens,
+            total_tokens: data.input_tokens + data.output_tokens,
+          };
         }
 
         setMessages((prev) => {
@@ -186,12 +221,14 @@ export default function Chat({ user, onLogout }: ChatProps) {
           if (lastMessage && lastMessage.role === 'assistant') {
             lastMessage.content = assistantContent;
             lastMessage.blocks = [...blocks];
+            if (usage) lastMessage.usage = usage;
           } else {
             newMessages.push({
               role: 'assistant',
               content: assistantContent,
               timestamp: new Date().toISOString(),
               blocks: [...blocks],
+              usage,
             });
           }
           return newMessages;
@@ -201,6 +238,9 @@ export default function Chat({ user, onLogout }: ChatProps) {
       eventSource.addEventListener('done', () => {
         eventSource.close();
         setLoading(false);
+        if (currentSession) {
+          loadSessionStats(currentSession.session_id);
+        }
       });
 
       eventSource.onerror = () => {
@@ -287,8 +327,26 @@ export default function Chat({ user, onLogout }: ChatProps) {
             <div style={{ marginTop: '5px', wordBreak: 'break-all' }}>
               <strong>Dir:</strong> {currentSession.working_dir}
             </div>
+            {sessionStats && (
+              <div style={{ marginTop: '10px', borderTop: '1px solid #c8e6c9', paddingTop: '5px' }}>
+                <div><strong>Session Tokens:</strong></div>
+                <div>In: {sessionStats.input_tokens}</div>
+                <div>Out: {sessionStats.output_tokens}</div>
+                <div>Total: {sessionStats.total_tokens}</div>
+              </div>
+            )}
           </div>
         )}
+
+        <button
+          onClick={() => {
+            setShowStatsPage(true);
+            loadUserStats();
+          }}
+          style={{ width: '100%', padding: '8px', marginBottom: '20px', fontSize: '12px' }}
+        >
+          📊 View Stats
+        </button>
 
         <div>
           <strong>Sessions</strong>
@@ -321,7 +379,52 @@ export default function Chat({ user, onLogout }: ChatProps) {
 
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
         <div style={{ flex: 1, overflowY: 'auto', padding: '20px' }}>
-          {!currentSession ? (
+          {showStatsPage ? (
+            <div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+                <h2>Token Usage Statistics</h2>
+                <button onClick={() => setShowStatsPage(false)} style={{ padding: '8px 16px' }}>
+                  Back to Chat
+                </button>
+              </div>
+
+              {userStats && (
+                <div>
+                  <div style={{ marginBottom: '30px', padding: '20px', backgroundColor: '#f5f5f5', borderRadius: '8px' }}>
+                    <h3>User-Level Totals</h3>
+                    <div style={{ fontSize: '16px', marginTop: '10px' }}>
+                      <div>Input Tokens: {userStats.input_tokens.toLocaleString()}</div>
+                      <div>Output Tokens: {userStats.output_tokens.toLocaleString()}</div>
+                      <div><strong>Total Tokens: {userStats.total_tokens.toLocaleString()}</strong></div>
+                    </div>
+
+                    {userStats.by_model && Object.keys(userStats.by_model).length > 0 && (
+                      <div style={{ marginTop: '20px' }}>
+                        <h4>By Model:</h4>
+                        {Object.entries(userStats.by_model).map(([model, usage]) => (
+                          <div key={model} style={{ marginTop: '10px', padding: '10px', backgroundColor: '#fff', borderRadius: '4px' }}>
+                            <div><strong>{model}</strong></div>
+                            <div style={{ fontSize: '14px', marginTop: '5px' }}>
+                              In: {usage.input_tokens.toLocaleString()} /
+                              Out: {usage.output_tokens.toLocaleString()} /
+                              Total: {usage.total_tokens.toLocaleString()}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  <div style={{ marginBottom: '20px' }}>
+                    <h3>Project-Level Stats</h3>
+                    <div style={{ fontSize: '14px', color: '#666', marginTop: '10px' }}>
+                      Use the session list to view individual session statistics in the sidebar.
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          ) : !currentSession ? (
             <div style={{ textAlign: 'center', marginTop: '50px', color: '#666' }}>
               Create or select a session to start chatting
             </div>
@@ -347,6 +450,11 @@ export default function Chat({ user, onLogout }: ChatProps) {
                       <ReactMarkdown>{msg.content}</ReactMarkdown>
                     )}
                   </div>
+                  {msg.usage && (
+                    <div style={{ marginTop: '10px', fontSize: '11px', color: '#666', borderTop: '1px solid #eee', paddingTop: '5px' }}>
+                      📊 Tokens: {msg.usage.input_tokens} in / {msg.usage.output_tokens} out / {msg.usage.total_tokens} total
+                    </div>
+                  )}
                 </div>
               ))}
               <div ref={messagesEndRef} />

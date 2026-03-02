@@ -1,5 +1,5 @@
 import axios from 'axios';
-import type { User, Session, Model } from '../types';
+import type { User, Session, Model, TokenStats } from '../types';
 
 const api = axios.create({
   baseURL: '/api',
@@ -68,5 +68,25 @@ export const chatService = {
     );
 
     return eventSource;
+  },
+};
+
+export const statsService = {
+  async getTokenStats(
+    token: string,
+    sessionId?: string,
+    projectName?: string
+  ): Promise<TokenStats> {
+    const params = new URLSearchParams();
+    if (sessionId) params.append('session_id', sessionId);
+    if (projectName) params.append('project_name', projectName);
+
+    const response = await api.get<TokenStats>(
+      `/stats/tokens?${params.toString()}`,
+      {
+        headers: { Authorization: `Bearer ${token}` },
+      }
+    );
+    return response.data;
   },
 };

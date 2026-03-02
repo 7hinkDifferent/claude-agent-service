@@ -18,6 +18,7 @@ export interface Message {
   content: string;
   timestamp: string;
   blocks?: MessageBlock[];
+  usage?: TokenUsage;
 }
 
 export interface MessageBlock {
@@ -26,6 +27,19 @@ export interface MessageBlock {
   tool?: string;
   input?: unknown;
   output?: string;
+}
+
+export interface TokenUsage {
+  input_tokens: number;
+  output_tokens: number;
+  total_tokens: number;
+}
+
+export interface TokenStats {
+  input_tokens: number;
+  output_tokens: number;
+  total_tokens: number;
+  by_model?: Record<string, TokenUsage>;
 }
 
 export interface Model {

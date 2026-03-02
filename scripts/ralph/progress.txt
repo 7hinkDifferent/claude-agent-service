@@ -324,3 +324,24 @@ Started: 2026年 3月 2日 星期一 15时21分07秒 CST
   - Pre/code tags preserve formatting for tool outputs
 ---
 
+## 2026-03-03 - US-020
+- Extended Message type to include optional usage field with TokenUsage
+- Created TokenUsage and TokenStats interfaces
+- Added statsService with getTokenStats method to fetch from /api/stats/tokens
+- Updated sendMessage to capture 'usage' events from SSE stream
+- Display token count after each assistant message (input/output/total)
+- Added sessionStats state and loadSessionStats function
+- Display cumulative session token usage in sidebar
+- Auto-load session stats when switching sessions and after message completion
+- Implemented stats page with "View Stats" button
+- Stats page shows user-level totals with model breakdown
+- Model breakdown displays token usage per model
+- Files changed: frontend/src/types/index.ts, frontend/src/services/api.ts, frontend/src/components/Chat.tsx
+- **Learnings for future iterations:**
+  - Token usage visibility helps users understand API costs
+  - Per-message token display provides immediate feedback
+  - Cumulative stats in sidebar give session-level overview
+  - Stats page with model breakdown helps identify usage patterns
+  - Auto-loading stats on session switch improves UX
+---
+

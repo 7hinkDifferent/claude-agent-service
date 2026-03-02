@@ -315,8 +315,8 @@
         "Verify in browser using dev-browser skill"
       ],
       "priority": 23,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Implemented token usage display after each message, session stats in sidebar, stats page with user-level totals and model breakdown. Added statsService to fetch from /api/stats/tokens"
     }
   ]
 }

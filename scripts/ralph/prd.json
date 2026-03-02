@@ -1,0 +1,322 @@
+{
+  "project": "Claude Agent Service",
+  "branchName": "ralph/claude-agent-service",
+  "description": "Multi-tenant Claude Agent service with FastAPI, supporting project management, session management, and model switching",
+  "userStories": [
+    {
+      "id": "US-001",
+      "title": "Setup project structure and dependencies",
+      "description": "As a developer, I need the basic project structure with uv for Python dependency management.",
+      "acceptanceCriteria": [
+        "Create pyproject.toml with FastAPI, claude-agent-sdk, pydantic dependencies",
+        "Setup uv environment configuration",
+        "Create basic directory structure: app/, tests/",
+        "Add README.md with setup instructions",
+        "Typecheck passes"
+      ],
+      "priority": 1,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-002",
+      "title": "Implement user directory structure initialization",
+      "description": "As a system, I need to create and manage user-specific directory structures.",
+      "acceptanceCriteria": [
+        "Create function to initialize user directory: users/{username}/",
+        "Auto-create subdirectories: .claude/, workspace/, projects/, sessions/",
+        "Create initial AGENTS.md and SESSIONS.md files",
+        "Add path validation to prevent directory traversal",
+        "Typecheck passes"
+      ],
+      "priority": 2,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-003",
+      "title": "User registration and login API",
+      "description": "As a user, I want to register and login with just a username.",
+      "acceptanceCriteria": [
+        "POST /api/users/register endpoint accepts username only",
+        "POST /api/users/login endpoint returns session token",
+        "Store user data in users/{username}/user.json",
+        "Generate unique user_id on registration",
+        "Return 409 if username already exists",
+        "Typecheck passes"
+      ],
+      "priority": 3,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-004",
+      "title": "Session token middleware",
+      "description": "As a system, I need to validate session tokens for protected endpoints.",
+      "acceptanceCriteria": [
+        "Create middleware to extract and validate session token from headers",
+        "Store active sessions in memory (dict)",
+        "Add current_user to request state",
+        "Return 401 for invalid/missing tokens",
+        "Typecheck passes"
+      ],
+      "priority": 4,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-005",
+      "title": "Main session creation endpoint",
+      "description": "As a user, I want to create a main thread session for global operations.",
+      "acceptanceCriteria": [
+        "POST /api/sessions/create endpoint with type='main'",
+        "Generate unique session_id and hash",
+        "Initialize ClaudeSDKClient with working_dir=users/{username}/workspace/",
+        "Store session metadata in memory",
+        "Create sessions/{hash}.json file",
+        "Typecheck passes"
+      ],
+      "priority": 5,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-006",
+      "title": "Project creation endpoint",
+      "description": "As a user, I want to create a new project with its own directory.",
+      "acceptanceCriteria": [
+        "POST /api/projects/create endpoint accepts project_name",
+        "Create users/{username}/projects/{project_name}/ directory",
+        "Initialize PROJECT.md and SESSIONS.md files",
+        "Return 409 if project already exists",
+        "Validate project_name (alphanumeric, hyphens, underscores only)",
+        "Typecheck passes"
+      ],
+      "priority": 6,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-007",
+      "title": "Project session creation endpoint",
+      "description": "As a user, I want to create a project-specific session.",
+      "acceptanceCriteria": [
+        "POST /api/sessions/create with type='project' and project_name",
+        "Initialize ClaudeSDKClient with working_dir=users/{username}/projects/{project_name}/",
+        "Return 404 if project does not exist",
+        "Store session metadata with project reference",
+        "Typecheck passes"
+      ],
+      "priority": 7,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-008",
+      "title": "Chat message sending with streaming",
+      "description": "As a user, I want to send messages to Claude Agent and receive streaming responses.",
+      "acceptanceCriteria": [
+        "POST /api/chat/send endpoint accepts session_id, message, optional model",
+        "Return SSE stream with agent events",
+        "Stream event types: text, tool_use, tool_result, thinking",
+        "Handle AssistantMessage, TextBlock, ToolUseBlock from SDK",
+        "Send final 'done' event with token stats",
+        "Typecheck passes"
+      ],
+      "priority": 8,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-009",
+      "title": "Session history persistence",
+      "description": "As a system, I need to save conversation history to disk after each message.",
+      "acceptanceCriteria": [
+        "Append messages to sessions/{hash}.json after each interaction",
+        "Store both user messages and agent responses",
+        "Include timestamp and token usage metadata",
+        "Handle file locking to prevent concurrent write conflicts",
+        "Typecheck passes"
+      ],
+      "priority": 9,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-010",
+      "title": "Session list and history retrieval",
+      "description": "As a user, I want to view my sessions and their history.",
+      "acceptanceCriteria": [
+        "GET /api/sessions/list returns sessions filtered by type and project_name",
+        "GET /api/sessions/{session_id}/history returns full conversation",
+        "Include metadata: created_at, message_count, total_tokens",
+        "Return 404 if session not found or not owned by user",
+        "Typecheck passes"
+      ],
+      "priority": 10,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-011",
+      "title": "Project list endpoint",
+      "description": "As a user, I want to see all my projects.",
+      "acceptanceCriteria": [
+        "GET /api/projects/list returns all projects for current user",
+        "Include project metadata: name, created_at, session_count",
+        "Read PROJECT.md content if exists",
+        "Return empty array if no projects",
+        "Typecheck passes"
+      ],
+      "priority": 11,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-012",
+      "title": "Model switching support",
+      "description": "As a user, I want to switch Claude models before sending messages.",
+      "acceptanceCriteria": [
+        "GET /api/models/list returns available models (opus-4-6, sonnet-4-6, haiku-4-5)",
+        "Accept 'model' parameter in /api/chat/send",
+        "Pass model to ClaudeSDKClient configuration",
+        "Store model choice in session metadata",
+        "Typecheck passes"
+      ],
+      "priority": 12,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-013",
+      "title": "Token usage statistics",
+      "description": "As a user, I want to see token consumption statistics.",
+      "acceptanceCriteria": [
+        "GET /api/stats/tokens accepts optional session_id or project_name",
+        "Return input_tokens, output_tokens, total_tokens",
+        "Aggregate by session, project, or user level",
+        "Include breakdown by model if multiple models used",
+        "Typecheck passes"
+      ],
+      "priority": 13,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-014",
+      "title": "Basic frontend setup",
+      "description": "As a developer, I need a frontend project structure with npm.",
+      "acceptanceCriteria": [
+        "Create frontend/ directory with package.json",
+        "Setup React or Vue with TypeScript",
+        "Add dependencies: axios, markdown renderer, code highlighter",
+        "Create basic layout: login, chat interface",
+        "Add proxy configuration to backend API",
+        "Typecheck passes"
+      ],
+      "priority": 14,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-015",
+      "title": "Frontend login and registration UI",
+      "description": "As a user, I want to login or register through the web interface.",
+      "acceptanceCriteria": [
+        "Login/register form with username input only",
+        "Call /api/users/register or /api/users/login",
+        "Store session token in localStorage",
+        "Redirect to chat interface on success",
+        "Show error message on failure",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 15,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-016",
+      "title": "Frontend session management UI",
+      "description": "As a user, I want to create and switch between main and project sessions.",
+      "acceptanceCriteria": [
+        "Sidebar shows session list with type indicators",
+        "Button to create new main session",
+        "Button to create new project session (with project name input)",
+        "Click session to switch active conversation",
+        "Show current session's working directory",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 16,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-017",
+      "title": "Frontend chat interface with streaming",
+      "description": "As a user, I want to send messages and see streaming responses.",
+      "acceptanceCriteria": [
+        "Message input box with send button",
+        "Display conversation history with user/agent messages",
+        "Connect to SSE endpoint for streaming responses",
+        "Render markdown in agent messages",
+        "Show typing indicator during streaming",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 17,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-018",
+      "title": "Frontend agent execution details display",
+      "description": "As a user, I want to see what tools the agent is using.",
+      "acceptanceCriteria": [
+        "Display tool_use events with tool name and collapsible input",
+        "Display tool_result events with collapsible output",
+        "Show thinking blocks if available",
+        "Use different styling for text vs tool events",
+        "Add syntax highlighting for code in tool results",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 18,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-019",
+      "title": "Frontend model selector",
+      "description": "As a user, I want to select which Claude model to use before sending.",
+      "acceptanceCriteria": [
+        "Dropdown to select model (Opus 4.6, Sonnet 4.6, Haiku 4.5)",
+        "Fetch available models from /api/models/list",
+        "Send selected model with chat message",
+        "Show current model in UI",
+        "Persist model choice per session",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 19,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-020",
+      "title": "Frontend token usage display",
+      "description": "As a user, I want to see token consumption for my sessions.",
+      "acceptanceCriteria": [
+        "Show token count after each message (input/output/total)",
+        "Display cumulative session token usage in sidebar",
+        "Add stats page showing user-level and project-level totals",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 20,
+      "passes": false,
+      "notes": ""
+    }
+  ]
+}

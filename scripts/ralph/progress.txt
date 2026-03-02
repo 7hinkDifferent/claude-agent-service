@@ -211,3 +211,20 @@ Started: 2026年 3月 2日 星期一 15时21分07秒 CST
   - Three Claude models available: Opus (most capable), Sonnet (balanced), Haiku (fastest)
   - Model choice stored in session metadata for tracking usage patterns
 ---
+
+## 2026-03-03 - US-013
+- Created TokenStatsResponse model in app/models.py with token counts and model breakdown
+- Implemented GET /api/stats/tokens endpoint in app/routes_stats.py
+- Supports filtering by session_id or project_name query parameters
+- Aggregates token usage across filtered sessions with model breakdown
+- Returns input_tokens, output_tokens, total_tokens, session_count, and optional model_breakdown
+- Protected endpoint requiring authentication via middleware
+- Comprehensive test suite in tests/test_stats.py covering all filtering scenarios
+- Files changed: app/models.py, app/routes_stats.py, app/main.py, tests/test_stats.py
+- **Learnings for future iterations:**
+  - Token usage statistics stored in session metadata under "token_usage" key
+  - active_agent_sessions dict is defined in app/routes_sessions.py, not app/main.py
+  - Use query parameters for optional filtering (session_id, project_name)
+  - Model breakdown provides per-model token consumption for multi-model usage tracking
+  - Test fixtures should handle 201 status codes for resource creation endpoints
+---

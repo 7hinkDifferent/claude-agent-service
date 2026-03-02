@@ -88,3 +88,27 @@ Started: 2026年 3月 2日 星期一 15时21分07秒 CST
   - Session metadata includes token_usage tracking (input/output/total)
   - Use Literal type hints for restricted string values (e.g., session type)
 ---
+
+## 2026-03-02 15:38 - US-006
+- Implemented project validation in app/projects.py with regex pattern ^[a-zA-Z0-9_-]+$
+- Created validate_project_name() to enforce alphanumeric, hyphens, underscores only
+- Created initialize_project_directory() to set up project structure with PROJECT.md and SESSIONS.md
+- Added project models to app/models.py (ProjectCreateRequest, ProjectCreateResponse)
+- Created POST /api/projects/create endpoint in app/routes_projects.py
+- Returns 409 for duplicate projects, 400 for invalid names
+- Added GET /api/projects/list endpoint to list user's projects
+- Comprehensive test suite in tests/test_projects.py
+- Files changed: app/projects.py, app/models.py, app/routes_projects.py, app/main.py, tests/test_projects.py
+- **Learnings for future iterations:**
+  - Use re.match() for strict pattern validation (alphanumeric + hyphens + underscores)
+  - Project names limited to 100 characters max
+  - PROJECT.md includes project description and active sessions
+  - Each project gets its own SESSIONS.md for tracking
+  - List projects by iterating project directory with .iterdir() and filtering .is_dir()
+---
+  - Session hash is deterministic (SHA256) for consistent file naming
+  - Working dir for main sessions: users/{username}/workspace/
+  - Working dir for project sessions: users/{username}/projects/{project_name}/
+  - Session metadata includes token_usage tracking (input/output/total)
+  - Use Literal type hints for restricted string values (e.g., session type)
+---

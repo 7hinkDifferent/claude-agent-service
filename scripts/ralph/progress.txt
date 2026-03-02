@@ -1,3 +1,22 @@
 # Ralph Progress Log
 Started: 2026年 3月 2日 星期一 15时21分07秒 CST
+
+## Codebase Patterns
+- Project uses uv for Python dependency management
+- FastAPI framework with strict mypy type checking
+- Directory structure: app/ for application code, tests/ for tests, users/ for runtime user data
+
+---
+
+## 2026-03-02 15:23 - US-001
+- Created pyproject.toml with FastAPI, uvicorn, pydantic, anthropic dependencies
+- Configured uv with dev dependencies (pytest, mypy, ruff)
+- Created app/ and tests/ directories with __init__.py files
+- Added comprehensive README.md with setup and usage instructions
+- Files changed: pyproject.toml, README.md, app/__init__.py, tests/__init__.py
+- **Learnings for future iterations:**
+  - Project uses Python 3.11+ with strict mypy type checking enabled
+  - uv is the package manager (use `uv sync` to install dependencies)
+  - Ruff is configured for linting with line length 100
+  - Network issues may prevent dependency installation - structure can be validated first
 ---

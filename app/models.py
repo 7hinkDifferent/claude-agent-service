@@ -52,3 +52,17 @@ class SessionCreateResponse(BaseModel):
     model: str
     created_at: datetime
 
+
+class ProjectCreateRequest(BaseModel):
+    """Request model for project creation."""
+
+    project_name: str = Field(..., min_length=1, max_length=100)
+
+
+class ProjectCreateResponse(BaseModel):
+    """Response model for project creation."""
+
+    project_name: str
+    project_dir: str
+    created_at: datetime
+

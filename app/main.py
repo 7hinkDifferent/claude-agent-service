@@ -3,6 +3,7 @@
 from fastapi import FastAPI
 
 from app.middleware import SessionAuthMiddleware
+from app.routes_projects import router as projects_router
 from app.routes_sessions import router as sessions_router
 from app.routes_users import active_sessions, router as users_router
 
@@ -22,6 +23,7 @@ app.add_middleware(
 # Include routers
 app.include_router(users_router)
 app.include_router(sessions_router)
+app.include_router(projects_router)
 
 
 @app.get("/")

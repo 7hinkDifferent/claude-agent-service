@@ -1,6 +1,6 @@
 """Project API routes."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from fastapi import APIRouter, HTTPException, Request, status
 
@@ -11,7 +11,9 @@ router = APIRouter(prefix="/api/projects", tags=["projects"])
 
 
 @router.post("/create", response_model=ProjectCreateResponse, status_code=status.HTTP_201_CREATED)
-async def create_project(request: Request, project_request: ProjectCreateRequest) -> ProjectCreateResponse:
+async def create_project(
+    request: Request, project_request: ProjectCreateRequest
+) -> ProjectCreateResponse:
     """Create a new project.
 
     Args:
@@ -37,7 +39,7 @@ async def create_project(request: Request, project_request: ProjectCreateRequest
     try:
         # Initialize project directory
         project_dir = initialize_project_directory(username, project_request.project_name)
-        created_at = datetime.now(timezone.utc)
+        created_at = datetime.now(UTC)
 
         return ProjectCreateResponse(
             project_name=project_request.project_name,

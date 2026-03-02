@@ -2,7 +2,7 @@
 
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Dict
+from typing import Any
 
 from fastapi import APIRouter, HTTPException, Request, status
 
@@ -17,11 +17,13 @@ from app.sessions import (
 router = APIRouter(prefix="/api/sessions", tags=["sessions"])
 
 # In-memory session storage: {session_id: metadata}
-active_agent_sessions: Dict[str, Any] = {}
+active_agent_sessions: dict[str, Any] = {}
 
 
 @router.post("/create", response_model=SessionCreateResponse, status_code=status.HTTP_201_CREATED)
-async def create_session(request: Request, session_request: SessionCreateRequest) -> SessionCreateResponse:
+async def create_session(
+    request: Request, session_request: SessionCreateRequest
+) -> SessionCreateResponse:
     """Create a new agent session.
 
     Args:

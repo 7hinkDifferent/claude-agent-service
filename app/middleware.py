@@ -1,6 +1,6 @@
 """Authentication middleware for FastAPI."""
 
-from typing import Callable
+from collections.abc import Callable
 
 from fastapi import Request, Response, status
 from fastapi.responses import JSONResponse
@@ -27,7 +27,9 @@ class SessionAuthMiddleware(BaseHTTPMiddleware):
         self.active_sessions = active_sessions
         self.protected_prefixes = protected_prefixes or ["/api/sessions", "/api/projects"]
 
-    async def dispatch(self, request: Request, call_next: Callable[[Request], Response]) -> Response:
+    async def dispatch(
+        self, request: Request, call_next: Callable[[Request], Response]
+    ) -> Response:
         """Process the request and validate session token if needed.
 
         Args:

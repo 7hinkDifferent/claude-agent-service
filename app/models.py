@@ -38,7 +38,9 @@ class SessionCreateRequest(BaseModel):
     """Request model for session creation."""
 
     type: Literal["main", "project"] = Field(..., description="Session type: main or project")
-    project_name: str | None = Field(None, description="Project name (required for project sessions)")
+    project_name: str | None = Field(
+        None, description="Project name (required for project sessions)"
+    )
     model: str = Field("claude-opus-4-6", description="Claude model to use")
 
 

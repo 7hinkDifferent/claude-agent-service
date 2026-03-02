@@ -100,6 +100,31 @@ def test_send_message_success(
     full_text = "".join(e["content"] for e in text_events)
     assert full_text == "Hello! How can I help you?"
 
+    # Verify messages were saved to session metadata
+    username = test_user_with_session["username"]
+    session_metadata = active_agent_sessions[session_id]
+    assert len(session_metadata["messages"]) == 2
+    assert session_metadata["messages"][0]["role"] == "user"
+    assert session_metadata["messages"][0]["content"] == "Hello"
+    assert session_metadata["messages"][1]["role"] == "assistant"
+    assert session_metadata["messages"][1]["content"] == "Hello! How can I help you?"
+
+    # Verify token usage was updated
+    assert session_metadata["token_usage"]["input_tokens"] == 10
+    assert session_metadata["token_usage"]["output_tokens"] == 20
+    assert session_metadata["token_usage"]["total_tokens"] == 30
+
+    # Verify session file was saved to disk
+    session_hash = session_metadata["session_hash"]
+    session_file = Path("users") / username / "sessions" / f"{session_hash}.json"
+    assert session_file.exists()
+
+    # Verify file contents
+    with open(session_file) as f:
+        saved_data = json.load(f)
+    assert len(saved_data["messages"]) == 2
+    assert saved_data["token_usage"]["total_tokens"] == 30
+
 
 def test_send_message_session_not_found(
     client: TestClient, test_user_with_session: dict[str, str]

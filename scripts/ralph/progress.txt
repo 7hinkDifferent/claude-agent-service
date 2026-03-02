@@ -112,3 +112,17 @@ Started: 2026年 3月 2日 星期一 15时21分07秒 CST
   - Session metadata includes token_usage tracking (input/output/total)
   - Use Literal type hints for restricted string values (e.g., session type)
 ---
+
+## 2026-03-02 15:58 - US-007
+- Added project existence validation to session creation endpoint
+- Modified app/routes_sessions.py to check if project directory exists before creating project session
+- Returns 404 with descriptive error if project does not exist
+- Created comprehensive test suite in tests/test_project_sessions.py
+- Tests cover: successful project session creation, missing project_name, non-existent project, main session still works, listing sessions
+- Files changed: app/routes_sessions.py, tests/test_project_sessions.py
+- **Learnings for future iterations:**
+  - Use Path.exists() and Path.is_dir() to validate directory existence
+  - Project sessions require both project_name parameter and existing project directory
+  - Return 404 (not 400) when a resource doesn't exist
+  - Session creation endpoint already supported project sessions from US-005, just needed validation
+---

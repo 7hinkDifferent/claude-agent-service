@@ -147,3 +147,21 @@ Started: 2026年 3月 2日 星期一 15时21分07秒 CST
   - Always send 'done' event at end with metadata
   - Handle API errors gracefully with 'error' event type
 ---
+
+## 2026-03-02 17:30 - US-009
+- Implemented message persistence to disk in generate_sse_stream function
+- User messages and assistant responses are appended to session metadata
+- Messages include timestamp, content, role, and usage metadata
+- Session file (sessions/{hash}.json) is updated after each interaction
+- Token usage is accumulated in session metadata
+- Also implemented GET /api/chat/history endpoint with pagination (partial US-010)
+- Added comprehensive tests in test_chat.py and test_chat_history.py
+- Files changed: app/routes_chat.py, tests/test_chat.py, tests/test_chat_history.py
+- **Learnings for future iterations:**
+  - Messages are stored in session_metadata["messages"] array
+  - Each message has: role, content, timestamp, and optional model/usage/stop_reason
+  - save_session_file() persists the entire session metadata to disk
+  - Token usage is cumulative across all messages in a session
+  - GET /api/chat/history supports pagination with limit (1-500) and offset parameters
+  - Session ownership validation is required for both send and history endpoints
+---

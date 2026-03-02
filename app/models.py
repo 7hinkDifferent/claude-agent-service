@@ -1,6 +1,7 @@
 """Pydantic models for API requests and responses."""
 
 from datetime import datetime
+from typing import Literal
 
 from pydantic import BaseModel, Field
 
@@ -31,3 +32,23 @@ class UserLoginResponse(BaseModel):
     user_id: str
     username: str
     session_token: str
+
+
+class SessionCreateRequest(BaseModel):
+    """Request model for session creation."""
+
+    type: Literal["main", "project"] = Field(..., description="Session type: main or project")
+    project_name: str | None = Field(None, description="Project name (required for project sessions)")
+    model: str = Field("claude-opus-4-6", description="Claude model to use")
+
+
+class SessionCreateResponse(BaseModel):
+    """Response model for session creation."""
+
+    session_id: str
+    session_hash: str
+    type: str
+    working_dir: str
+    model: str
+    created_at: datetime
+

@@ -1,6 +1,5 @@
 """Statistics API routes."""
 
-from typing import Any
 
 from fastapi import APIRouter, HTTPException, Request
 

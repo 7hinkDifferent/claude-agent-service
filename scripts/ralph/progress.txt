@@ -20,3 +20,18 @@ Started: 2026年 3月 2日 星期一 15时21分07秒 CST
   - Ruff is configured for linting with line length 100
   - Network issues may prevent dependency installation - structure can be validated first
 ---
+
+## 2026-03-02 15:25 - US-002
+- Implemented user directory initialization in app/user_dirs.py
+- Created validate_username() to prevent directory traversal attacks
+- Created initialize_user_directory() to set up user structure with .claude/, workspace/, projects/, sessions/
+- Auto-generates AGENTS.md and SESSIONS.md files
+- Added create_user_json() helper for user metadata
+- Comprehensive test suite in tests/test_user_dirs.py
+- Files changed: app/user_dirs.py, tests/test_user_dirs.py
+- **Learnings for future iterations:**
+  - Always validate user input to prevent path traversal (check for /, \, ..)
+  - Use Path.mkdir(parents=True, exist_ok=True) for idempotent directory creation
+  - User directories follow pattern: users/{username}/ with standard subdirectories
+  - AGENTS.md tracks active agent sessions, SESSIONS.md tracks session history
+---

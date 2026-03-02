@@ -69,3 +69,22 @@ Started: 2026年 3月 2日 星期一 15时21分07秒 CST
   - Use request.state to pass authenticated user info to route handlers
   - Protected prefixes allow flexible endpoint protection without decorators
 ---
+
+## 2026-03-02 15:35 - US-005
+- Added session models to app/models.py (SessionCreateRequest, SessionCreateResponse)
+- Implemented session utilities in app/sessions.py (generate_session_id, generate_session_hash, create_session_metadata, save_session_file)
+- Created POST /api/sessions/create endpoint in app/routes_sessions.py
+- Supports both 'main' and 'project' session types with model selection
+- Session hash is first 12 chars of SHA256(session_id)
+- Stores session metadata in memory (active_agent_sessions dict) and saves to users/{username}/sessions/{hash}.json
+- Added GET /api/sessions/list endpoint to list user's active sessions
+- Comprehensive test suite in tests/test_sessions.py
+- Files changed: app/models.py, app/sessions.py, app/routes_sessions.py, app/main.py, tests/test_sessions.py
+- **Learnings for future iterations:**
+  - Session IDs use format: session_{32_hex_chars}
+  - Session hash is deterministic (SHA256) for consistent file naming
+  - Working dir for main sessions: users/{username}/workspace/
+  - Working dir for project sessions: users/{username}/projects/{project_name}/
+  - Session metadata includes token_usage tracking (input/output/total)
+  - Use Literal type hints for restricted string values (e.g., session type)
+---

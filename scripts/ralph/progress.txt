@@ -293,3 +293,16 @@ Started: 2026年 3月 2日 星期一 15时21分07秒 CST
   - Auto-scroll with useRef improves chat UX
 ---
 
+## 2026-03-03 - US-019
+- Model selector already implemented in US-014
+- Dropdown in sidebar fetches models from /api/models/list on mount
+- Selected model passed to createSession and sendMessage
+- Model selection visible in UI dropdown
+- Model persisted per session via session creation
+- Files changed: (already implemented in US-014)
+- **Learnings for future iterations:**
+  - Model selector integrated early in development flow
+  - Fetching models on mount ensures up-to-date list
+  - Passing model to both session creation and message sending provides flexibility
+---
+

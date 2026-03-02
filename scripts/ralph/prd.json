@@ -300,8 +300,8 @@
         "Verify in browser using dev-browser skill"
       ],
       "priority": 22,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Model selector already implemented in US-014. Dropdown fetches from /api/models/list, sends model with messages, and persists per session"
     },
     {
       "id": "US-020",

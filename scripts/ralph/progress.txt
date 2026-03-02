@@ -228,3 +228,20 @@ Started: 2026年 3月 2日 星期一 15时21分07秒 CST
   - Model breakdown provides per-model token consumption for multi-model usage tracking
   - Test fixtures should handle 201 status codes for resource creation endpoints
 ---
+## 2026-03-03 - US-014
+- Created frontend project structure with React + TypeScript + Vite
+- Configured package.json with axios, react-markdown, prismjs dependencies
+- Created tsconfig.json and vite.config.ts with proxy to backend API (port 3000 -> 8000)
+- Implemented Login component with register/login functionality
+- Implemented Chat component with session management, model selector, and message streaming
+- Created API service layer (authService, sessionService, modelService, chatService)
+- Created TypeScript types for User, Session, Message, Model
+- Files changed: frontend/package.json, frontend/tsconfig.json, frontend/vite.config.ts, frontend/index.html, frontend/src/App.tsx, frontend/src/main.tsx, frontend/src/components/Login.tsx, frontend/src/components/Chat.tsx, frontend/src/services/api.ts, frontend/src/types/index.ts
+- **Learnings for future iterations:**
+  - Frontend uses Vite dev server on port 3000 with proxy to backend on port 8000
+  - React 19 with TypeScript strict mode enabled
+  - EventSource API used for SSE streaming (note: cannot set custom headers, relies on withCredentials)
+  - Basic UI components created without external UI library for minimal dependencies
+  - Model selector integrated in sidebar for easy switching between Claude models
+---
+
